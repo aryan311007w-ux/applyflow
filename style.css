@@ -82,7 +82,9 @@ h1 small { color: var(--muted); font-weight: 400; font-size: 13px; letter-spacin
 .seg { background: var(--c); border-radius: 99px; min-width: 4px; transition: flex .3s ease; }
 
 /* controls */
-.controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+/* margin-top gives breathing room below the title row; when the pipeline bar is
+   present its bottom margin collapses with this, so spacing stays even either way */
+.controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 14px; }
 #search {
   flex: 1; min-width: 220px;
   background: var(--panel); border: 1px solid var(--hair); color: var(--ink);

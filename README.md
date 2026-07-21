@@ -8,10 +8,13 @@ A tiny, private job-application tracker that runs entirely in your browser. **No
 
 **▶︎ [Try it live](https://abdallahabusnineh.github.io/jobdrop-tracker/)** — nothing to install; your data never leaves your browser.
 
-<!-- Tip: drop a screenshot or GIF here — it's the first thing visitors look for.
-     Save one as docs/screenshot.png and uncomment:
-![JobDrop Tracker screenshot](docs/screenshot.png)
--->
+## Screenshots
+
+### Light
+![JobDrop Tracker — light mode](docs/screenshot-light.png)
+
+### Dark
+![JobDrop Tracker — dark mode](docs/screenshot-dark.png)
 
 ## Features
 
