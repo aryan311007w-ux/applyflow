@@ -1,6 +1,17 @@
 # JobDrop Tracker
 
+[![Live demo](https://img.shields.io/badge/demo-live-2f6df6)](https://abdallahabusnineh.github.io/jobdrop-tracker/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-16a34a)](LICENSE)
+![No backend](https://img.shields.io/badge/backend-none-6b7280)
+
 A tiny, private job-application tracker that runs entirely in your browser. **No backend, no signup, no cloud** — your data lives only in your browser's local storage. Drop in a spreadsheet and start tracking.
+
+**▶︎ [Try it live](https://abdallahabusnineh.github.io/jobdrop-tracker/)** — nothing to install; your data never leaves your browser.
+
+<!-- Tip: drop a screenshot or GIF here — it's the first thing visitors look for.
+     Save one as docs/screenshot.png and uncomment:
+![JobDrop Tracker screenshot](docs/screenshot.png)
+-->
 
 ## Features
 
@@ -14,6 +25,10 @@ A tiny, private job-application tracker that runs entirely in your browser. **No
 - **Export** back to Excel or a JSON backup at any time.
 
 ## Quick start
+
+**Fastest:** just open the [live demo](https://abdallahabusnineh.github.io/jobdrop-tracker/) — it runs the exact same code from this repo.
+
+**Or run it locally:**
 
 1. Download or clone this repo.
 2. Open `index.html` in your browser. That's it — the app starts empty.
