@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JobDrop Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="title-row">
+    <h1>JobDrop <small>drop a sheet, track your jobs</small></h1>
+    <div class="top-actions">
+      <button class="btn-primary" onclick="openAdd()">+ Add company</button>
+      <button class="btn-soft" id="exportXlsxBtn">Export Excel</button>
+      <button class="btn-soft" onclick="document.getElementById('xlsxFile').click()">Import Excel</button>
+      <input id="xlsxFile" type="file" accept=".xlsx,.xls,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+      <button class="btn-soft" onclick="exportJson()">Backup</button>
+      <button class="btn-soft danger" onclick="clearAll()">Clear all</button>
+      <button id="themeBtn" title="Toggle theme">🌙</button>
+    </div>
+  </div>
+
+  <div class="pipeline" id="pipeline"></div>
+
+  <div class="controls">
+    <input id="search" type="search" placeholder="Search company, city, tech, or notes…">
+    <div class="tabs" id="regionTabs"></div>
+    <button class="flutter-toggle" id="matchToggle">● Match</button>
+    <button class="flutter-toggle star-toggle" id="starToggle">★ Starred</button>
+    <label class="sort-wrap">Sort
+      <select id="sortSelect">
+        <option value="default">Default</option>
+        <option value="name">Name A–Z</option>
+        <option value="status">Status</option>
+        <option value="recent">Recently updated</option>
+        <option value="oldest">Oldest activity</option>
+      </select>
+    </label>
+  </div>
+
+  <div id="statusFilters"></div>
+  <div id="stats"></div>
+</header>
+
+<main>
+  <div class="followup" id="followup" hidden></div>
+  <div id="resultCount"></div>
+  <div id="list"></div>
+</main>
+
+<div class="modal" id="addModal" hidden>
+  <form class="modal-box" onsubmit="submitAdd(event)">
+    <h2>Add a new company</h2>
+    <label>Company name *<input name="company" required></label>
+    <div class="modal-row">
+      <label>City<input name="city"></label>
+      <label>Country
+        <select name="region">
+          <option value="Jordan">Jordan</option>
+          <option value="Gulf">Gulf</option>
+          <option value="UAE">UAE</option>
+          <option value="Saudi Arabia">Saudi Arabia</option>
+          <option value="Qatar">Qatar</option>
+          <option value="Kuwait">Kuwait</option>
+          <option value="Other">Other</option>
+        </select>
+      </label>
+    </div>
+    <div class="modal-row">
+      <label>Match?
+        <select name="match">
+          <option value="no">No</option>
+          <option value="yes">Yes</option>
+        </select>
+      </label>
+      <label>Tags<input name="tech" placeholder="React, Remote, Senior…"></label>
+    </div>
+    <label>Website<input name="website" placeholder="https://…"></label>
+    <label>LinkedIn URL<input name="linkedin" placeholder="https://linkedin.com/company/…"></label>
+    <label>Email<input name="email" type="email"></label>
+    <label>Notes<textarea name="notes"></textarea></label>
+    <div class="modal-actions">
+      <button type="submit" class="btn-primary">Save</button>
+      <button type="button" class="btn-soft" onclick="closeAdd()">Cancel</button>
+    </div>
+  </form>
+</div>
+
+<script src="xlsx.full.min.js"></script>
+<script src="app.js?v=12"></script>
+</body>
+</html>
