@@ -10,3 +10,15 @@ Thumbs.db
 companies_*.xlsx
 companies_*.csv
 companies_backup.json
+applyflow_*.xlsx
+applyflow_backup_*.json
+
+# Local Flagsmith / environment configuration & build artifacts
+flagsmith.json
+flagsmith.config.local.js
+.env
+.env.*
+node_modules/
+_site/
+
+_site/

@@ -3,94 +3,187 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>JobDrop Tracker</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<title>ApplyFlow — Internship Management</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
-  <div class="title-row">
-    <h1>JobDrop <small>drop a sheet, track your jobs</small></h1>
-    <div class="top-actions">
-      <button class="btn-primary" onclick="openAdd()">+ Add company</button>
-      <button class="btn-soft" id="exportXlsxBtn">Export Excel</button>
-      <button class="btn-soft" onclick="document.getElementById('xlsxFile').click()">Import Excel</button>
-      <input id="xlsxFile" type="file" accept=".xlsx,.xls,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
-      <button class="btn-soft" onclick="exportJson()">Backup</button>
-      <button class="btn-soft danger" onclick="clearAll()">Clear all</button>
-      <button id="themeBtn" title="Toggle theme">🌙</button>
+<header class="app-header">
+  <div class="header-inner">
+    <div class="title-row">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="m9 14 2 2 4-4"/></svg>
+        </span>
+        <div>
+          <h1>ApplyFlow</h1>
+          <p class="brand-sub">Internship Application Workspace</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="btn-primary" onclick="openAdd()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          <span>Add internship</span>
+        </button>
+        <button type="button" class="btn-soft" id="exportXlsxBtn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Export</span>
+        </button>
+        <button type="button" class="btn-soft" onclick="document.getElementById('xlsxFile').click()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span>Import</span>
+        </button>
+        <input id="xlsxFile" type="file" accept=".xlsx,.xls,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+        <button type="button" class="btn-soft" onclick="exportJson()">Backup</button>
+        <button type="button" class="btn-soft danger" onclick="clearAll()">Clear all</button>
+        <button type="button" id="themeBtn" title="Toggle theme" aria-label="Toggle theme"></button>
+      </div>
     </div>
+
+    <div id="stats" class="overview-grid" aria-label="Application overview"></div>
+    <div class="pipeline" id="pipeline" aria-label="Status distribution"></div>
+
+    <div class="controls">
+      <div class="search-wrap">
+        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="search" type="search" placeholder="Search company, role, city, tech, or notes…" aria-label="Search applications">
+      </div>
+      <div class="tabs" id="regionTabs"></div>
+      <button type="button" class="filter-toggle" id="matchToggle">Match</button>
+      <button type="button" class="filter-toggle star-toggle" id="starToggle">Starred</button>
+      <label class="sort-wrap">
+        <span>Sort</span>
+        <select id="sortSelect">
+          <option value="default">Default</option>
+          <option value="deadline">Deadline (soonest)</option>
+          <option value="name">Name A–Z</option>
+          <option value="status">Status</option>
+          <option value="recent">Recently updated</option>
+          <option value="oldest">Oldest activity</option>
+        </select>
+      </label>
+    </div>
+
+    <div id="statusFilters" aria-label="Filter by status"></div>
   </div>
-
-  <div class="pipeline" id="pipeline"></div>
-
-  <div class="controls">
-    <input id="search" type="search" placeholder="Search company, city, tech, or notes…">
-    <div class="tabs" id="regionTabs"></div>
-    <button class="flutter-toggle" id="matchToggle">● Match</button>
-    <button class="flutter-toggle star-toggle" id="starToggle">★ Starred</button>
-    <label class="sort-wrap">Sort
-      <select id="sortSelect">
-        <option value="default">Default</option>
-        <option value="name">Name A–Z</option>
-        <option value="status">Status</option>
-        <option value="recent">Recently updated</option>
-        <option value="oldest">Oldest activity</option>
-      </select>
-    </label>
-  </div>
-
-  <div id="statusFilters"></div>
-  <div id="stats"></div>
 </header>
 
 <main>
-  <div class="followup" id="followup" hidden></div>
-  <div id="resultCount"></div>
-  <div id="list"></div>
+  <section class="radar-section" id="actionRadar" aria-label="Internship Action Radar"></section>
+  <section class="apps-section" aria-label="Internship applications">
+    <div class="list-header">
+      <h2 class="section-heading">Applications</h2>
+      <div id="resultCount"></div>
+    </div>
+    <div id="list"></div>
+  </section>
 </main>
 
+<div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
 <div class="modal" id="addModal" hidden>
-  <form class="modal-box" onsubmit="submitAdd(event)">
-    <h2>Add a new company</h2>
-    <label>Company name *<input name="company" required></label>
+  <form id="appForm" class="modal-box modal-box-wide" onsubmit="submitAdd(event)">
+    <h2 id="modalTitle">Add internship application</h2>
+    <input type="hidden" name="editId" value="">
     <div class="modal-row">
-      <label>City<input name="city"></label>
-      <label>Country
-        <select name="region">
-          <option value="Jordan">Jordan</option>
-          <option value="Gulf">Gulf</option>
-          <option value="UAE">UAE</option>
-          <option value="Saudi Arabia">Saudi Arabia</option>
-          <option value="Qatar">Qatar</option>
-          <option value="Kuwait">Kuwait</option>
-          <option value="Other">Other</option>
+      <label>Company name *<input name="company" required placeholder="e.g. Stripe"></label>
+      <label>Internship role<input name="role" placeholder="e.g. Software Engineering Intern"></label>
+    </div>
+    <div class="modal-row">
+      <label>Term / Season
+        <input name="term" list="termOptions" placeholder="e.g. Summer 2027">
+        <datalist id="termOptions">
+          <option value="Summer 2027">
+          <option value="Fall 2026">
+          <option value="Winter 2027">
+          <option value="Spring 2027">
+          <option value="Co-op">
+          <option value="Year-round">
+        </datalist>
+      </label>
+      <label>Work mode
+        <select name="workMode">
+          <option value="">Not specified</option>
+          <option value="Remote">Remote</option>
+          <option value="Hybrid">Hybrid</option>
+          <option value="On-site">On-site</option>
         </select>
       </label>
     </div>
     <div class="modal-row">
+      <label>City<input name="city" placeholder="e.g. San Francisco, Amman"></label>
+      <label>Country / Region
+        <input name="region" list="regionOptions" placeholder="e.g. Remote, UAE, USA, Jordan">
+        <datalist id="regionOptions">
+          <option value="Remote">
+          <option value="Jordan">
+          <option value="Gulf">
+          <option value="UAE">
+          <option value="Saudi Arabia">
+          <option value="Qatar">
+          <option value="Kuwait">
+          <option value="United States">
+          <option value="United Kingdom">
+          <option value="Europe">
+          <option value="Other">
+        </datalist>
+      </label>
+    </div>
+    <div class="modal-row">
+      <label>Status
+        <select name="statusKey" id="modalStatusSelect"></select>
+      </label>
+      <label>Application deadline<input name="deadline" type="date"></label>
+    </div>
+    <div class="modal-row">
+      <label>Applied date<input name="sentDate" type="date"></label>
+      <label>Next interview / OA date<input name="nextStepDate" type="date"></label>
+      <label>Next step type
+        <select name="nextStepType">
+          <option value="">Auto</option>
+          <option value="Interview">Interview</option>
+          <option value="OA / Assessment">OA / Assessment</option>
+        </select>
+      </label>
+    </div>
+    <div class="modal-row">
+      <label>Compensation<input name="compensation" placeholder="e.g. $35/hr, $1,500/mo, Paid"></label>
       <label>Match?
         <select name="match">
           <option value="no">No</option>
           <option value="yes">Yes</option>
         </select>
       </label>
-      <label>Tags<input name="tech" placeholder="React, Remote, Senior…"></label>
     </div>
-    <label>Website<input name="website" placeholder="https://…"></label>
-    <label>LinkedIn URL<input name="linkedin" placeholder="https://linkedin.com/company/…"></label>
-    <label>Email<input name="email" type="email"></label>
-    <label>Notes<textarea name="notes"></textarea></label>
+    <label>Tags / Tech stack<input name="tech" placeholder="React, Python, TypeScript…"></label>
+    <div class="modal-row">
+      <label>Job posting URL<input name="jobUrl" placeholder="https://…/jobs/intern"></label>
+      <label>Company website<input name="website" placeholder="https://…"></label>
+    </div>
+    <div class="modal-row">
+      <label>LinkedIn URL<input name="linkedin" placeholder="https://linkedin.com/company/…"></label>
+      <label>Recruiter / contact name<input name="contactName" placeholder="e.g. Sarah Jenkins"></label>
+    </div>
+    <label>Recruiter / HR email<input name="email" type="email" placeholder="talent@company.com"></label>
+    <div class="modal-checklist">
+      <span class="modal-section-label">Application readiness checklist</span>
+      <div class="checklist-grid">
+        <label class="chk-item"><input type="checkbox" name="chk_resume"> Tailored resume</label>
+        <label class="chk-item"><input type="checkbox" name="chk_coverLetter"> Cover letter</label>
+        <label class="chk-item"><input type="checkbox" name="chk_portfolio"> Portfolio / GitHub</label>
+        <label class="chk-item"><input type="checkbox" name="chk_referral"> Referral / outreach</label>
+      </div>
+    </div>
+    <label>Notes<textarea name="notes" placeholder="Requirements, referral info, interview prep…"></textarea></label>
     <div class="modal-actions">
-      <button type="submit" class="btn-primary">Save</button>
+      <button type="submit" class="btn-primary" id="modalSubmitBtn">Save</button>
       <button type="button" class="btn-soft" onclick="closeAdd()">Cancel</button>
     </div>
   </form>
 </div>
 
 <script src="xlsx.full.min.js"></script>
-<script src="app.js?v=12"></script>
+<script src="flagsmith.min.js"></script>
+<script src="flagsmith.config.local.js" onerror="window.APPLYFLOW_CONFIG=window.APPLYFLOW_CONFIG||{}"></script>
+<script src="app.js?v=16"></script>
 </body>
 </html>
