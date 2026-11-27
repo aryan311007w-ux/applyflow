@@ -465,6 +465,42 @@ main {
   color: var(--ink);
 }
 
+/* ---------- Demo Workspace Banner ---------- */
+.demo-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  background: var(--primary-soft);
+  border: 1px solid color-mix(in srgb, var(--primary) 28%, var(--border));
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  margin-bottom: 16px;
+}
+.demo-banner[hidden] { display: none; }
+.demo-banner-copy { min-width: 0; flex: 1 1 320px; }
+.demo-banner-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.demo-banner-desc {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.demo-clear-btn {
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-weight: 600;
+}
+.demo-clear-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
 /* ---------- Action Radar ---------- */
 .radar-section {
   background: var(--surface);

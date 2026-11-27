@@ -140,8 +140,9 @@ ApplyFlow runs a live controlled A/B experiment on Flagsmith Cloud (managed Flag
 - **Primary Conversion Metric:** `Follow-up Completion` (Metric ID: `1513`, event name: `follow_up_completed`, aggregation: `occurrence`, expected direction: `increase`).
 - **Exposure & Conversion Flow:**
   - `flagsmith.init({ environmentID, enableEvents: true, cacheFlags: true })` followed by `flagsmith.identify(visitorId)`.
-  - Exposure (`$flag_exposure` via `getExperimentFlag("follow_up_experience")`) is recorded **only** when server flags are loaded and an eligible follow-up card is rendered in Action Radar (deduplicated per session/variation).
-  - Conversion (`trackEvent("follow_up_completed")` + `flushEvents()`) fires **only** after `markFollowedUp()` successfully persists state to `localStorage`.
+  - Exposure (`$flag_exposure` via `getExperimentFlag("follow_up_experience")`) is recorded **only** when server flags are loaded, demo mode is inactive, and an eligible follow-up card is rendered in Action Radar (deduplicated per session/variation).
+  - Conversion (`trackEvent("follow_up_completed")` + `flushEvents()`) fires **only** after `markFollowedUp()` successfully persists state to `localStorage` for non-demo applications.
+  - **Demo Workspace exclusion:** First-time visitors start with five fictional `(Demo)` sample applications so ApplyFlow is immediately explorable. All interactions while demo mode is active are strictly excluded from Flagsmith Experiment `1450` exposures and conversion events. Visitors can click **Clear demo data & start fresh** at any time to remove only `(Demo)` records and enter their own clean workspace (preserving any real applications they added).
   - Results depend on real collected observations in the Flagsmith Experimentation dashboard and are not fabricated or pre-judged here.
 
 ---

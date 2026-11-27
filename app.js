@@ -135,6 +135,8 @@ const LS_KEY = "job_tracker_state_v1";
 const THEME_KEY = "job_tracker_theme";
 const FOLLOWUP_PREVIEW_KEY = "applyflow_followup_preview_variant"; // dev-only local preview override
 const VISITOR_ID_KEY = "applyflow_visitor_id";
+const DEMO_MODE_KEY = "applyflow_demo_mode";
+const DEMO_INIT_KEY = "applyflow_demo_initialized";
 const FOLLOWUP_FLAG_KEY = "follow_up_experience";
 const FOLLOWUP_METRIC_EVENT = "follow_up_completed";
 let companies = [];
@@ -145,12 +147,25 @@ let filterStar = false;
 let sortBy = "default"; // default | deadline | name | status | recent | oldest
 let searchTerm = "";
 let followupPreviewVariant = "auto"; // "auto" (Flagsmith/fallback) | "basic" | "personalised"
+let demoMode = false;
 let visitorId = "";
 let flagsmithStatus = "unconfigured"; // "unconfigured" | "initializing" | "ready" | "error"
 let flagsmithIdentified = false;
 let exposureRecordedKey = "";
 const followupDraftState = {};
 const radarStepEditorOpen = new Set();
+
+function isDemoModeActive() {
+  return demoMode && companies.some(c => Boolean(c.isDemo));
+}
+
+function setDemoMode(enabled) {
+  demoMode = Boolean(enabled);
+  try {
+    localStorage.setItem(DEMO_MODE_KEY, demoMode ? "true" : "false");
+    localStorage.setItem(DEMO_INIT_KEY, "1");
+  } catch (e) {}
+}
 
 /* ---- anonymous visitor identity & Flagsmith SDK integration ---- */
 function generateAnonymousVisitorId() {
@@ -208,6 +223,7 @@ function getFlagsmithEnvId() {
 
 function resolveFollowupVariant() {
   if (isDevOverrideActive()) return followupPreviewVariant;
+  if (isDemoModeActive()) return "personalised";
   const fs = getFlagsmithClient();
   if (flagsmithStatus === "ready" && flagsmithIdentified && fs && fs.identity === visitorId) {
     const flag = fs.flags && fs.flags[FOLLOWUP_FLAG_KEY];
@@ -226,7 +242,7 @@ function resolveFollowupVariant() {
 }
 
 function recordFollowupExposureIfEligible(hasFollowupItems) {
-  if (!hasFollowupItems || isDevOverrideActive()) return;
+  if (!hasFollowupItems || isDemoModeActive() || isDevOverrideActive()) return;
   const fs = getFlagsmithClient();
   const isServerSource = Boolean(fs && fs.loadingState && fs.loadingState.source === "SERVER");
   if (flagsmithStatus !== "ready" || !flagsmithIdentified || !isServerSource || !fs || fs.identity !== visitorId) return;
@@ -245,7 +261,7 @@ function recordFollowupExposureIfEligible(hasFollowupItems) {
 }
 
 function trackFollowupConversion() {
-  if (isDevOverrideActive()) return;
+  if (isDemoModeActive() || isDevOverrideActive()) return;
   const fs = getFlagsmithClient();
   if (flagsmithStatus !== "ready" || !flagsmithIdentified || !fs || fs.identity !== visitorId) return;
   if (typeof fs.trackEvent === "function") {
@@ -257,6 +273,7 @@ function trackFollowupConversion() {
 }
 
 function flushFlagsmithEvents() {
+  if (isDemoModeActive()) return Promise.resolve();
   const fs = getFlagsmithClient();
   if (fs && fs.eventsEnabled && typeof fs.flushEvents === "function") {
     return fs.flushEvents().catch(() => {});
@@ -348,11 +365,184 @@ function backfillRecord(c) {
       : (typeof safe.flutter === "boolean" ? safe.flutter : deriveMatch(safe.flutter)),
     tech: typeof safe.tech === "string" ? safe.tech : "",
     star: typeof safe.star === "boolean" ? safe.star : false,
+    isDemo: Boolean(safe.isDemo),
   };
+}
+
+function localDateOffset(days) {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+function buildDemoApplications() {
+  const now = Date.now();
+  return [
+    {
+      id: 1,
+      company: "Northstar Labs (Demo)",
+      role: "Software Engineering Intern",
+      term: "Summer 2027",
+      workMode: "Hybrid",
+      deadline: "",
+      compensation: "$38/hr",
+      jobUrl: "https://northstarlabs.example/careers/swe-intern",
+      nextStepDate: "",
+      nextStepType: "",
+      contactName: "Elena Vance",
+      lastFollowupAt: "",
+      checklist: { resume: true, coverLetter: true, portfolio: true, referral: false },
+      city: "Toronto",
+      region: "Canada",
+      mobile: "",
+      website: "https://northstarlabs.example",
+      linkedin: "",
+      email: "elena.vance@northstarlabs.example",
+      emailSource: "",
+      sentDate: localDateOffset(-9),
+      notes: "Sample demo application — met engineering team at campus career fair.",
+      status: "Applied",
+      statusKey: "sent",
+      history: [{ from: "not_sent", to: "sent", date: new Date(now - 9 * 86400000).toISOString() }],
+      match: true,
+      tech: "TypeScript, Node.js, PostgreSQL",
+      star: true,
+      isDemo: true,
+    },
+    {
+      id: 2,
+      company: "PixelForge (Demo)",
+      role: "Frontend Developer Intern",
+      term: "Summer 2027",
+      workMode: "Remote",
+      deadline: "",
+      compensation: "$36/hr",
+      jobUrl: "https://pixelforge.example/jobs/frontend-intern",
+      nextStepDate: localDateOffset(2),
+      nextStepType: "Interview",
+      contactName: "",
+      lastFollowupAt: "",
+      checklist: { resume: true, coverLetter: true, portfolio: true, referral: true },
+      city: "Remote",
+      region: "Remote",
+      mobile: "",
+      website: "https://pixelforge.example",
+      linkedin: "",
+      email: "",
+      emailSource: "",
+      sentDate: localDateOffset(-14),
+      notes: "Sample demo application — portfolio walkthrough and UI architecture round.",
+      status: "Interview",
+      statusKey: "interview",
+      history: [{ from: "sent", to: "interview", date: new Date(now - 3 * 86400000).toISOString() }],
+      match: true,
+      tech: "React, TypeScript, CSS",
+      star: true,
+      isDemo: true,
+    },
+    {
+      id: 3,
+      company: "Orbit Systems (Demo)",
+      role: "Backend Intern",
+      term: "Summer 2027",
+      workMode: "Hybrid",
+      deadline: "",
+      compensation: "£2,800/mo",
+      jobUrl: "https://orbitsystems.example/careers/backend-intern",
+      nextStepDate: localDateOffset(1),
+      nextStepType: "OA / Assessment",
+      contactName: "",
+      lastFollowupAt: "",
+      checklist: { resume: true, coverLetter: false, portfolio: true, referral: false },
+      city: "London",
+      region: "United Kingdom",
+      mobile: "",
+      website: "https://orbitsystems.example",
+      linkedin: "",
+      email: "",
+      emailSource: "",
+      sentDate: localDateOffset(-6),
+      notes: "Sample demo application — 60-minute distributed systems coding assessment.",
+      status: "OA / Assessment",
+      statusKey: "oa",
+      history: [{ from: "sent", to: "oa", date: new Date(now - 2 * 86400000).toISOString() }],
+      match: false,
+      tech: "Go, Python, Docker",
+      star: false,
+      isDemo: true,
+    },
+    {
+      id: 4,
+      company: "Vertex Technologies (Demo)",
+      role: "Full Stack Intern",
+      term: "Summer 2027",
+      workMode: "On-site",
+      deadline: localDateOffset(2),
+      compensation: "$40/hr",
+      jobUrl: "https://vertextech.example/internships/fullstack",
+      nextStepDate: "",
+      nextStepType: "",
+      contactName: "",
+      lastFollowupAt: "",
+      checklist: { resume: true, coverLetter: false, portfolio: true, referral: false },
+      city: "Austin",
+      region: "United States",
+      mobile: "",
+      website: "https://vertextech.example",
+      linkedin: "",
+      email: "",
+      emailSource: "",
+      sentDate: "",
+      notes: "Sample demo application — finalize cover letter before submitting portal form.",
+      status: "Not sent",
+      statusKey: "not_sent",
+      history: [],
+      match: true,
+      tech: "Next.js, GraphQL, Python",
+      star: false,
+      isDemo: true,
+    },
+    {
+      id: 5,
+      company: "Nova Systems (Demo)",
+      role: "Product Engineering Intern",
+      term: "Summer 2027",
+      workMode: "Remote",
+      deadline: "",
+      compensation: "$44/hr",
+      jobUrl: "",
+      nextStepDate: "",
+      nextStepType: "",
+      contactName: "",
+      lastFollowupAt: "",
+      checklist: { resume: true, coverLetter: true, portfolio: true, referral: true },
+      city: "Remote",
+      region: "Remote",
+      mobile: "",
+      website: "https://novasystems.example",
+      linkedin: "",
+      email: "",
+      emailSource: "",
+      sentDate: localDateOffset(-22),
+      notes: "Sample demo application — written offer received; reviewing start dates.",
+      status: "Offer",
+      statusKey: "offer",
+      history: [{ from: "interview", to: "offer", date: new Date(now - 2 * 86400000).toISOString() }],
+      match: true,
+      tech: "TypeScript, React, Postgres",
+      star: false,
+      isDemo: true,
+    },
+  ];
 }
 
 function load() {
   const saved = localStorage.getItem(LS_KEY);
+  const demoInit = localStorage.getItem(DEMO_INIT_KEY);
+  const savedDemoMode = localStorage.getItem(DEMO_MODE_KEY);
   let data = null;
   if (saved) {
     try {
@@ -360,8 +550,16 @@ function load() {
       if (Array.isArray(parsed)) data = parsed;
     } catch (e) { data = null; }
   }
+  if (saved === null && demoInit !== "1") {
+    companies = buildDemoApplications();
+    setDemoMode(true);
+    save();
+    return;
+  }
   if (!data) {
     companies = [];
+    demoMode = false;
+    if (savedDemoMode === "true") setDemoMode(false);
     return;
   }
   // backfill new fields so older saved data keeps working
@@ -371,6 +569,7 @@ function load() {
     if (!rec.id) rec.id = ++maxId;
     return rec;
   });
+  demoMode = savedDemoMode === "true" && companies.some(c => Boolean(c.isDemo));
   save();
 }
 function save() {
@@ -538,7 +737,27 @@ function removeCompany(id) {
   const label = c.role ? `${c.company} — ${c.role}` : c.company;
   if (!confirm(`Delete "${label}" permanently?`)) return;
   companies = companies.filter(x => x.id !== id);
+  if (demoMode && !companies.some(x => Boolean(x.isDemo))) {
+    setDemoMode(false);
+  }
   save(); render();
+}
+function clearDemoData() {
+  const demoCount = companies.filter(c => Boolean(c.isDemo)).length;
+  const realCount = companies.length - demoCount;
+  const msg = realCount
+    ? `Remove ${demoCount} sample ${demoCount === 1 ? "application" : "applications"}? Your ${realCount} genuine ${realCount === 1 ? "application" : "applications"} will be preserved.`
+    : "Clear all sample demo applications and start with an empty workspace?";
+  if (!confirm(msg)) return;
+  companies = companies.filter(c => !c.isDemo);
+  setDemoMode(false);
+  Object.keys(followupDraftState).forEach(k => delete followupDraftState[k]);
+  radarStepEditorOpen.clear();
+  save(); render();
+  showToast(
+    realCount ? "Demo data cleared — your applications were preserved" : "Demo data cleared — workspace ready for your applications",
+    "success"
+  );
 }
 function addCompany(data) {
   const statusKey = data.statusKey && statusByKey[data.statusKey] ? data.statusKey : "not_sent";
@@ -572,6 +791,7 @@ function addCompany(data) {
     status: "",
     statusKey,
     history: [],
+    isDemo: false,
   });
   save(); render();
 }
@@ -639,7 +859,9 @@ function markFollowedUp(id) {
     return;
   }
   delete followupDraftState[id];
-  trackFollowupConversion();
+  if (!c.isDemo) {
+    trackFollowupConversion();
+  }
   render();
   showToast(`Marked ${c.company} as followed up`, "success");
 }
@@ -1252,6 +1474,10 @@ function render() {
   const sel = document.getElementById("sortSelect");
   if (sel && sel.value !== sortBy) sel.value = sortBy;
 
+  // Demo workspace banner
+  const db = document.getElementById("demoBanner");
+  if (db) db.hidden = !isDemoModeActive();
+
   // Action Radar (follow-ups, deadlines, upcoming interviews & OAs)
   renderActionRadar();
 
@@ -1432,6 +1658,7 @@ function clearAll() {
   if (!companies.length) { alert("The system is already empty."); return; }
   if (!confirm(`Delete ALL ${companies.length} applications? This cannot be undone.\n\nTip: use "Backup" or "Export Excel" first if you want a copy.`)) return;
   companies = [];
+  if (demoMode) setDemoMode(false);
   save(); render();
 }
 
@@ -1578,6 +1805,7 @@ function importRows(sheets, aliasMap = IMPORT_ALIASES) {
         status: statusRaw,
         statusKey: resolveStatus(statusRaw),
         history: [],
+        isDemo: false,
       });
       added++;
     });

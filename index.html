@@ -68,6 +68,13 @@
 </header>
 
 <main>
+  <section class="demo-banner" id="demoBanner" hidden aria-label="Demo workspace notice">
+    <div class="demo-banner-copy">
+      <p class="demo-banner-title">You're exploring ApplyFlow with sample data.</p>
+      <p class="demo-banner-desc">These fictional applications demonstrate how Action Radar and internship tracking work. Your changes remain in this browser.</p>
+    </div>
+    <button type="button" class="btn-soft demo-clear-btn" id="clearDemoBtn" onclick="clearDemoData()">Clear demo data &amp; start fresh</button>
+  </section>
   <section class="radar-section" id="actionRadar" aria-label="Internship Action Radar"></section>
   <section class="apps-section" aria-label="Internship applications">
     <div class="list-header">
@@ -184,6 +191,6 @@
 <script src="xlsx.full.min.js"></script>
 <script src="flagsmith.min.js"></script>
 <script src="flagsmith.config.local.js" onerror="window.APPLYFLOW_CONFIG=window.APPLYFLOW_CONFIG||{}"></script>
-<script src="app.js?v=16"></script>
+<script src="app.js?v=17"></script>
 </body>
 </html>
